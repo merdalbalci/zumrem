@@ -1,6 +1,8 @@
 # Zümrem
 
-**İstanbul Üniversitesi Coğrafya** topluluğu için Twitter / Bluesky tarzında bir sosyal paylaşım ve sohbet uygulaması.
+**İstanbul Üniversitesi Coğrafya Bölümü öğrenci ve mezunlarının** buluştuğu, Twitter / Bluesky tarzında bir sosyal paylaşım ve sohbet uygulaması.
+
+> İstanbul Üniversitesi'nin resmî sitesi değildir; bağımsız bir topluluk projesidir.
 
 Uygulamanın adı ve alt başlığı `src/lib/brand.ts` dosyasından değiştirilebilir.
 

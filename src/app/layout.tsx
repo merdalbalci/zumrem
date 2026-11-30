@@ -4,7 +4,7 @@ import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${APP_NAME} · ${APP_TAGLINE}`, template: `%s · ${APP_NAME}` },
-  description: `${APP_NAME}: ${APP_TAGLINE} topluluğu. Paylaş, takip et, sohbet et.`,
+  description: `${APP_NAME}: ${APP_TAGLINE}nın buluştuğu bağımsız topluluk. İstanbul Üniversitesi'nin resmî sitesi değildir.`,
 };
 
 export const viewport: Viewport = {

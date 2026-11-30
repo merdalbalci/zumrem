@@ -7,7 +7,7 @@ import { Nav } from "@/components/Nav";
 import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
 import { LogoIcon, QuoteIcon } from "@/components/icons";
-import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
+import { APP_DISCLAIMER, APP_NAME, APP_TAGLINE } from "@/lib/brand";
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const me = await getCurrentUser();
@@ -74,7 +74,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
         {!me && (
           <div className="rounded-2xl border border-line p-4">
             <h2 className="text-xl font-bold">{APP_NAME}&apos;de yeni misin?</h2>
-            <p className="mt-1 text-sm text-muted">{APP_TAGLINE} topluluğuna katıl: paylaş, takip et, sohbet et.</p>
+            <p className="mt-1 text-sm text-muted">Bölüm öğrencileri ve mezunlarıyla buluş: paylaş, takip et, sohbet et.</p>
             <Link href="/register" className="mt-4 block rounded-full bg-accent py-2.5 text-center font-bold text-white">Hesap oluştur</Link>
             <Link href="/login" className="mt-2 block rounded-full border border-line py-2.5 text-center font-bold">Giriş yap</Link>
           </div>
@@ -98,7 +98,10 @@ export default async function MainLayout({ children }: { children: React.ReactNo
             </ul>
           </div>
         )}
-        <p className="px-4 text-xs text-muted">© {new Date().getFullYear()} {APP_NAME} · {APP_TAGLINE}</p>
+        <footer className="px-4 text-xs leading-relaxed text-muted">
+          <p>{APP_DISCLAIMER}</p>
+          <p className="mt-2">© {new Date().getFullYear()} {APP_NAME}</p>
+        </footer>
       </aside>
       <div className="sm:hidden">
         <Nav username={me?.username ?? null} unread={unread} />

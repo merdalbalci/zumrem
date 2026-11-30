@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { LogoIcon } from "@/components/icons";
-import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
+import { APP_DISCLAIMER, APP_NAME, APP_TAGLINE } from "@/lib/brand";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   if (await getCurrentUser()) redirect("/");
@@ -14,6 +14,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <span className="text-sm text-muted">{APP_TAGLINE}</span>
       </Link>
       <div className="w-full max-w-sm">{children}</div>
+      <p className="mt-10 max-w-sm text-center text-xs leading-relaxed text-muted">{APP_DISCLAIMER}</p>
     </div>
   );
 }
