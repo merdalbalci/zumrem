@@ -56,7 +56,8 @@ export default async function MainLayout({ children }: { children: React.ReactNo
               <Avatar user={me} size={40} />
               <span className="hidden min-w-0 flex-1 xl:block">
                 <span className="block truncate font-semibold">{me.displayName}</span>
-                <span className="block truncate text-sm text-muted">@{me.username} · Çıkış yap</span>
+                <span className="block truncate text-sm text-muted">@{me.username}</span>
+                <span className="mt-0.5 block text-sm font-semibold text-red-500">Çıkış yap</span>
               </span>
             </button>
           </form>
