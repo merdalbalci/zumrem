@@ -56,7 +56,14 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   return (
     <>
       <PageHeader title={user.displayName} subtitle={`${user._count.posts} gönderi`} back="/" />
-      <div className="h-32 bg-gradient-to-br from-accent/60 to-fuchsia-500/50" />
+      <div className="h-36 overflow-hidden bg-gradient-to-br from-accent/60 to-fuchsia-500/50 sm:h-48">
+        {user.bannerUrl && (
+          <a href={user.bannerUrl} target="_blank" rel="noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={user.bannerUrl} alt="" className="h-full w-full object-cover" />
+          </a>
+        )}
+      </div>
       <div className="px-4 pb-3">
         <div className="-mt-12 flex items-end justify-between">
           <div className="rounded-full border-4 border-bg">

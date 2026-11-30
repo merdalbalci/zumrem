@@ -175,14 +175,21 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   const parsed = profileSchema.safeParse({ displayName: form.get("displayName"), bio: form.get("bio") ?? "" });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   let avatarUrl: string | null;
+  let bannerUrl: string | null;
   try {
     avatarUrl = await saveImage(form.get("avatar"));
+    bannerUrl = await saveImage(form.get("banner"));
   } catch (e) {
     return { error: (e as Error).message };
   }
+  const removeBanner = form.get("removeBanner") === "1";
   await db.user.update({
     where: { id: me.id },
-    data: { ...parsed.data, ...(avatarUrl ? { avatarUrl } : {}) },
+    data: {
+      ...parsed.data,
+      ...(avatarUrl ? { avatarUrl } : {}),
+      ...(bannerUrl ? { bannerUrl } : removeBanner ? { bannerUrl: null } : {}),
+    },
   });
   revalidatePath("/", "layout");
   return { ok: true };

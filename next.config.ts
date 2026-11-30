@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   experimental: {
-    // Görsel yüklemeleri (en fazla 5 MB) sunucu işlemleriyle gönderiliyor.
-    serverActions: { bodySizeLimit: "6mb" },
+    // Görsel yüklemeleri (her biri en fazla 5 MB; profil + kapak birlikte) sunucu işlemleriyle gönderiliyor.
+    serverActions: { bodySizeLimit: "12mb" },
   },
 };
 
