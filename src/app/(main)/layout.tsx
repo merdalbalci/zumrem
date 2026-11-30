@@ -106,6 +106,14 @@ export default async function MainLayout({ children }: { children: React.ReactNo
             </ul>
           </div>
         )}
+        <a href="/install" className="flex items-center gap-3 rounded-2xl border border-line p-3 hover:bg-hover">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons/icon-192.png" alt="" className="h-10 w-10 rounded-xl" />
+          <span>
+            <span className="block font-semibold">Uygulamayı yükle</span>
+            <span className="block text-sm text-muted">Telefon, tablet ve bilgisayar</span>
+          </span>
+        </a>
         <footer className="px-4 text-xs leading-relaxed text-muted">
           <p>{APP_DISCLAIMER}</p>
           <p className="mt-2">© {new Date().getFullYear()} {APP_NAME}</p>

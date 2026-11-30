@@ -12,6 +12,7 @@ export default async function SettingsPage() {
     { href: "/settings/account", title: "Hesap", desc: "Kullanıcı adı, e-posta ve şifre" },
     { href: "/settings/privacy", title: "Gizlilik ve engellenenler", desc: "Kimler sana mesaj atabilir, engellediğin hesaplar" },
     { href: "/settings/appearance", title: "Görünüm", desc: "Açık, koyu veya cihazına göre tema" },
+    { href: "/install", title: "Uygulamayı yükle", desc: "Zümrem'i telefonuna, tabletine veya bilgisayarına uygulama olarak kur" },
     ...(me.isAdmin ? [{ href: "/admin", title: "Yönetici paneli", desc: "Şikâyetler, üyeler ve site istatistikleri" }] : []),
   ];
   const dangerItems = [

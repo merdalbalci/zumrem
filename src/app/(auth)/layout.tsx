@@ -14,7 +14,11 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <span className="text-sm text-muted">{APP_TAGLINE}</span>
       </Link>
       <div className="w-full max-w-sm">{children}</div>
-      <p className="mt-10 max-w-sm text-center text-xs leading-relaxed text-muted">{APP_DISCLAIMER}</p>
+      <Link href="/install" className="mt-8 flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold hover:bg-hover">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/icon-192.png" alt="" className="h-6 w-6 rounded-md" /> Uygulamayı telefonuna yükle
+      </Link>
+      <p className="mt-6 max-w-sm text-center text-xs leading-relaxed text-muted">{APP_DISCLAIMER}</p>
     </div>
   );
 }
