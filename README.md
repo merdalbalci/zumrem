@@ -4,6 +4,8 @@ Türkiye'deki **tüm coğrafya bölümlerinin öğrenci ve mezunlarının** bulu
 
 > Herhangi bir üniversitenin resmî sitesi değildir; bağımsız bir topluluk projesidir.
 
+Canlı adres: https://zumrem-production.up.railway.app (Railway üzerinde)
+
 Uygulamanın adı ve alt başlığı `src/lib/brand.ts` dosyasından değiştirilebilir.
 
 ## Özellikler
