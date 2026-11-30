@@ -15,6 +15,7 @@ model User {
   passwordHash String
   bio          String   @default("")
   avatarUrl    String?
+  isAdmin      Boolean  @default(false)
   createdAt    DateTime @default(now())
 
   sessions      Session[]

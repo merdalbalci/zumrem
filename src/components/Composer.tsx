@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { createPost, type FormState } from "@/app/actions";
 import { Avatar } from "./Avatar";
 import { ImageIcon } from "./icons";
+import { postLimitFor } from "@/lib/limits";
 
-const MAX = 300;
 
 export function Composer({
   me,
@@ -17,7 +17,7 @@ export function Composer({
   redirectTo,
   children,
 }: {
-  me: { displayName: string; username: string; avatarUrl: string | null };
+  me: { displayName: string; username: string; avatarUrl: string | null; isAdmin?: boolean };
   parentId?: string;
   quoteId?: string;
   placeholder?: string;
@@ -41,7 +41,9 @@ export function Composer({
     }
   }, [state, redirectTo, router]);
 
-  const left = MAX - text.length;
+  const max = postLimitFor(me);
+  const left = max - text.length;
+  const showCounter = text.length > 0 && left < 100;
   return (
     <form ref={formRef} action={action} className="flex gap-3 border-b border-line px-4 py-3">
       <Avatar user={me} size={44} />
@@ -57,9 +59,9 @@ export function Composer({
           }}
           placeholder={placeholder}
           autoFocus={autoFocus}
-          rows={text.split("\n").length > 2 ? 5 : 2}
+          rows={Math.min(Math.max(text.split("\n").length, 2), 15)}
           className="w-full resize-none bg-transparent py-2 text-lg outline-none placeholder:text-muted"
-          maxLength={MAX + 50}
+          maxLength={max + 50}
           aria-label="Gönderi metni"
         />
         {preview && (
@@ -97,7 +99,7 @@ export function Composer({
             />
           </label>
           <div className="flex items-center gap-3">
-            {text.length > 0 && (
+            {showCounter && (
               <span className={`text-sm tabular-nums ${left < 0 ? "text-red-500" : left < 20 ? "text-amber-500" : "text-muted"}`}>
                 {left}
               </span>

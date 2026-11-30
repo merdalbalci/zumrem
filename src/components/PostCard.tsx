@@ -48,7 +48,7 @@ export function PostCard({ post, viewerId, highlight }: { post: PostWithMeta; vi
               </Link>
             </div>
           )}
-          <Body post={main} />
+          <Body post={main} full={highlight} />
           {quoted && <QuotedPost post={quoted} />}
           <Actions post={main} viewerId={viewerId} />
         </div>
@@ -72,12 +72,21 @@ function Header({ post }: { post: Inner }) {
   );
 }
 
-function Body({ post }: { post: Inner }) {
+const PREVIEW = 600;
+
+function Body({ post, full }: { post: Inner; full?: boolean }) {
+  const long = !full && post.content.length > PREVIEW;
+  const text = long ? post.content.slice(0, PREVIEW).replace(/\s+\S*$/, "") + "…" : post.content;
   return (
     <>
       {post.content && (
         <div className="mt-0.5 text-[15px] leading-relaxed">
-          <RichText text={post.content} />
+          <RichText text={text} />
+          {long && (
+            <Link href={`/post/${post.id}`} className="text-accent hover:underline">
+              Devamını oku
+            </Link>
+          )}
         </div>
       )}
       {post.imageUrl && (

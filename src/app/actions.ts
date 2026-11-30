@@ -10,10 +10,10 @@ import { createSession, destroySession, getCurrentUser, requireUser } from "@/li
 import { extractMentions, getFeed, paginate, type PostWithMeta } from "@/lib/posts";
 import { saveImage } from "@/lib/uploads";
 import { bus } from "@/lib/events";
+import { postLimitFor } from "@/lib/limits";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
 
-const MAX_POST = 300;
 
 async function notify(type: NotificationType, userId: string, actorId: string, postId?: string) {
   if (userId === actorId) return;
@@ -39,8 +39,10 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   const { username, displayName, email, password } = parsed.data;
   const exists = await db.user.findFirst({ where: { OR: [{ username }, { email }] } });
   if (exists) return { error: exists.username === username ? "Bu kullanıcı adı alınmış." : "Bu e-posta zaten kayıtlı." };
+  // Siteye kayıt olan ilk kişi yönetici olur.
+  const isFirstUser = (await db.user.count()) === 0;
   const user = await db.user.create({
-    data: { username, displayName, email, passwordHash: await bcrypt.hash(password, 10) },
+    data: { username, displayName, email, passwordHash: await bcrypt.hash(password, 10), isAdmin: isFirstUser },
   });
   await createSession(user.id);
   redirect("/");
@@ -69,7 +71,8 @@ export async function createPost(_: FormState, form: FormData): Promise<FormStat
   const content = String(form.get("content") ?? "").trim();
   const parentId = (form.get("parentId") as string) || null;
   const quoteId = (form.get("quoteId") as string) || null;
-  if (content.length > MAX_POST) return { error: `Gönderi en fazla ${MAX_POST} karakter olabilir.` };
+  const limit = postLimitFor(me);
+  if (content.length > limit) return { error: `Gönderi en fazla ${limit} karakter olabilir.` };
 
   let imageUrl: string | null;
   try {
