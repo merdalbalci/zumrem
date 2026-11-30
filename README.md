@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cıvıl
 
-## Getting Started
+Twitter / Bluesky tarzında, Türkçe arayüzlü bir sosyal paylaşım ve sohbet uygulaması.
 
-First, run the development server:
+## Özellikler
+
+- **Hesaplar:** kayıt, giriş ve çıkış (bcrypt ile şifre özeti, httpOnly oturum çerezi). Profil fotoğrafı ve biyografi düzenleme.
+- **Gönderiler:** 300 karakterlik metin ve görsel. Yanıtlar, iç içe konuşma zinciri, silme.
+- **Etkileşim:** beğeni, yeniden paylaşma ve alıntılama. Hepsi iyimser (optimistic) güncellemeyle anında görünür.
+- **Sosyal:** takip etme, takipçi ve takip edilen listeleri, "Kimi takip etmeli" önerileri.
+- **Akış:** takip edilenler ve keşfet sekmeleri, "daha fazla göster" ile sayfalama.
+- **Keşfet:** gönderi ve kişi arama, #etiket bağlantıları, haftalık gündem.
+- **Bildirimler:** beğeni, yanıt, yeniden paylaşım, takip ve @bahsetme. Okunmamış sayısı rozette gösterilir.
+- **Mesajlar:** birebir sohbet. Mesajlar Server-Sent Events ile gerçek zamanlı iletilir, okunmamış mesajlar işaretlenir.
+- **Arayüz:** mobil uyumlu (alt menü), açık ve koyu tema (sistem tercihine göre).
+
+## Teknoloji
+
+Next.js 15 (App Router, Server Actions), React 19, TypeScript, Tailwind CSS 4, Prisma 6 ve PostgreSQL.
+
+## Kurulum
+
+Gereksinimler: Node.js 20 veya üstü ve PostgreSQL.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env          # DATABASE_URL değerini düzenle
+npm install
+npx prisma migrate deploy     # tabloları oluştur
+npm run db:seed               # (isteğe bağlı) demo veri — kullanıcı: ayse / şifre: sifre1234
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Canlıya almak için `npm run build` ve ardından `npm start` çalıştır.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Proje yapısı
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+prisma/schema.prisma        Veri modeli (User, Post, Like, Follow, Conversation, Message, Notification)
+src/app/actions.ts          Tüm sunucu işlemleri (giriş, gönderi, beğeni, takip, mesaj…)
+src/app/(main)/             Yan menülü sayfalar: akış, profil, gönderi, keşfet, bildirimler, mesajlar, ayarlar
+src/app/(auth)/             Giriş ve kayıt sayfaları
+src/app/api/                Görsel sunumu ve sohbet için SSE akışı
+src/components/             Arayüz bileşenleri
+src/lib/                    Veritabanı, oturum, sorgular, olay yolu
+```
 
-## Learn More
+## Canlıya almadan önce
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Görseller** şu an sunucu diskinde (`UPLOAD_DIR`) tutuluyor. Vercel gibi sunucusuz ortamlarda S3, R2 ya da Supabase Storage gibi bir nesne depolamaya taşınmalı.
+- **Gerçek zamanlı sohbet** tek bir sunucu süreci içinde çalışan bir olay yoluyla yapılıyor (`src/lib/events.ts`). Birden fazla sunucuya ölçeklerken Redis pub/sub ile değiştirilmeli.
+- Henüz yok: hız sınırlama (rate limit), e-posta doğrulama ve şifre sıfırlama, engelleme, şikâyet ve moderasyon.
