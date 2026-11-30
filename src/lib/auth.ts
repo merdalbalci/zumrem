@@ -5,7 +5,7 @@ import { randomBytes, createHash } from "crypto";
 import { cache } from "react";
 import { db } from "./db";
 
-const COOKIE = "civil_session";
+const COOKIE = "zumrem_session";
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 gün
 
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");

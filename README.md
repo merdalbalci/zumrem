@@ -1,6 +1,8 @@
-# Cıvıl
+# Zümrem
 
-Twitter / Bluesky tarzında, Türkçe arayüzlü bir sosyal paylaşım ve sohbet uygulaması.
+**İstanbul Üniversitesi Coğrafya** topluluğu için Twitter / Bluesky tarzında bir sosyal paylaşım ve sohbet uygulaması.
+
+Uygulamanın adı ve alt başlığı `src/lib/brand.ts` dosyasından değiştirilebilir.
 
 ## Özellikler
 

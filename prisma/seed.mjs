@@ -32,8 +32,8 @@ for (const [a, b] of follows)
 
 if ((await db.post.count()) === 0) {
   const ago = (min) => new Date(Date.now() - min * 60_000);
-  const p1 = await db.post.create({ data: { authorId: id("ayse"), content: "Merhaba Cıvıl! İlk gönderim 👋 #merhaba", createdAt: ago(300) } });
-  const p2 = await db.post.create({ data: { authorId: id("mehmet"), content: "Bu sabah Belgrad Ormanı'nda harika bir yürüyüş yaptım. Sonbahar renkleri muhteşem 🍂 #doğa", createdAt: ago(240) } });
+  const p1 = await db.post.create({ data: { authorId: id("ayse"), content: "Merhaba Zümrem! İlk gönderim 👋 #merhaba", createdAt: ago(300) } });
+  const p2 = await db.post.create({ data: { authorId: id("mehmet"), content: "Bu sabah Belgrad Ormanı'nda arazi çalışması yaptık. Sonbahar renkleri muhteşem 🍂 #coğrafya", createdAt: ago(240) } });
   await db.post.create({ data: { authorId: id("zeynep"), content: "Yeni bir tipografi projesine başladım. Fikirlerinizi bekliyorum @ayse @can #tasarım", createdAt: ago(180) } });
   await db.post.create({ data: { authorId: id("can"), content: "Hoş geldin @ayse! 🎉", parentId: p1.id, createdAt: ago(170) } });
   await db.post.create({ data: { authorId: id("ayse"), content: "Bugün Next.js ile küçük bir proje bitirdim. #açıkkaynak #merhaba", createdAt: ago(60) } });

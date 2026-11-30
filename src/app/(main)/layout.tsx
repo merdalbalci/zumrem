@@ -7,6 +7,7 @@ import { Nav } from "@/components/Nav";
 import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
 import { LogoIcon, QuoteIcon } from "@/components/icons";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const me = await getCurrentUser();
@@ -24,8 +25,12 @@ export default async function MainLayout({ children }: { children: React.ReactNo
     <div className="mx-auto flex min-h-screen max-w-7xl justify-center">
       <aside className="sticky top-0 hidden h-screen shrink-0 flex-col justify-between px-2 py-2 sm:flex xl:w-64">
         <div className="flex flex-col gap-2">
-          <Link href="/" className="flex w-fit rounded-full p-3 text-accent hover:bg-hover" aria-label="Cıvıl ana sayfa">
-            <LogoIcon className="h-8 w-8" />
+          <Link href="/" className="flex w-fit items-center gap-3 rounded-full p-3 hover:bg-hover" aria-label={`${APP_NAME} ana sayfa`}>
+            <LogoIcon className="h-8 w-8 shrink-0 text-accent" />
+            <span className="hidden leading-tight xl:block">
+              <span className="block text-xl font-extrabold">{APP_NAME}</span>
+              <span className="block text-xs text-muted">{APP_TAGLINE}</span>
+            </span>
           </Link>
           <Nav username={me?.username ?? null} unread={unread} />
           {me && (
@@ -68,8 +73,8 @@ export default async function MainLayout({ children }: { children: React.ReactNo
         </form>
         {!me && (
           <div className="rounded-2xl border border-line p-4">
-            <h2 className="text-xl font-bold">Cıvıl&apos;da yeni misin?</h2>
-            <p className="mt-1 text-sm text-muted">Hemen kaydol, takip et ve sohbete katıl.</p>
+            <h2 className="text-xl font-bold">{APP_NAME}&apos;de yeni misin?</h2>
+            <p className="mt-1 text-sm text-muted">{APP_TAGLINE} topluluğuna katıl: paylaş, takip et, sohbet et.</p>
             <Link href="/register" className="mt-4 block rounded-full bg-accent py-2.5 text-center font-bold text-white">Hesap oluştur</Link>
             <Link href="/login" className="mt-2 block rounded-full border border-line py-2.5 text-center font-bold">Giriş yap</Link>
           </div>
@@ -93,7 +98,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
             </ul>
           </div>
         )}
-        <p className="px-4 text-xs text-muted">© {new Date().getFullYear()} Cıvıl</p>
+        <p className="px-4 text-xs text-muted">© {new Date().getFullYear()} {APP_NAME} · {APP_TAGLINE}</p>
       </aside>
       <div className="sm:hidden">
         <Nav username={me?.username ?? null} unread={unread} />

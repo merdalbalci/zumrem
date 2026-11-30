@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: { default: "Cıvıl", template: "%s · Cıvıl" },
-  description: "Cıvıl — düşüncelerini paylaş, takip et, sohbet et.",
+  title: { default: `${APP_NAME} · ${APP_TAGLINE}`, template: `%s · ${APP_NAME}` },
+  description: `${APP_NAME}: ${APP_TAGLINE} topluluğu. Paylaş, takip et, sohbet et.`,
 };
 
 export const viewport: Viewport = {
