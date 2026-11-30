@@ -3,7 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { paginate } from "@/lib/posts";
+import { paginate, postInclude } from "@/lib/posts";
+import { PostCard } from "@/components/PostCard";
 import { startConversation } from "@/app/actions";
 import { PageHeader, Tabs } from "@/components/PageHeader";
 import { PostList } from "@/components/PostList";
@@ -43,8 +44,13 @@ export default async function ProfilePage({ params, searchParams }: Props) {
       ? { authorId: user.id, parentId: { not: null } }
       : tab === "likes"
         ? { likes: { some: { userId: user.id } } }
-        : { authorId: user.id, parentId: null };
-  const page = await paginate(where, viewerId);
+        : { authorId: user.id, parentId: null, pinnedAt: null };
+  const [page, pinned] = await Promise.all([
+    paginate(where, viewerId),
+    tab === "posts"
+      ? db.post.findFirst({ where: { authorId: user.id, pinnedAt: { not: null } }, include: postInclude(viewerId) })
+      : null,
+  ]);
   const base = `/u/${user.username}`;
 
   return (
@@ -102,12 +108,13 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           ]}
         />
       </div>
+      {pinned && <PostCard post={pinned} viewerId={viewerId} pinLabel="profile" />}
       <PostList
         initial={page.items}
         nextCursor={tab === "posts" ? page.nextCursor : null}
         source={{ kind: "user", userId: user.id }}
         viewerId={viewerId}
-        empty={isMe ? "Henüz burada bir şey yok." : `@${user.username} henüz burada bir şey paylaşmadı.`}
+        empty={pinned ? null : isMe ? "Henüz burada bir şey yok." : `@${user.username} henüz burada bir şey paylaşmadı.`}
       />
     </>
   );

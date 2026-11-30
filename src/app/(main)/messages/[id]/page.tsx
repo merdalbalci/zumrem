@@ -31,7 +31,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       <ChatRoom
         conversationId={id}
         meId={me.id}
-        initial={messages.reverse().map((m) => ({ id: m.id, senderId: m.senderId, content: m.content, createdAt: m.createdAt.toISOString() }))}
+        initial={messages.reverse().map((m) => ({ id: m.id, senderId: m.senderId, content: m.content, createdAt: m.createdAt.toISOString(), editedAt: m.editedAt?.toISOString() ?? null }))}
         header={
           <Link href={`/u/${other.username}`} className="flex flex-col items-center gap-1 border-b border-line py-6 hover:bg-hover">
             <Avatar user={other} size={64} />

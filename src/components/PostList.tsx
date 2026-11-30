@@ -31,7 +31,7 @@ export function PostList({
   }, [initial, initialCursor]);
 
   const posts = [...initial, ...extra];
-  if (!posts.length) return <div className="px-6 py-12 text-center text-muted">{empty}</div>;
+  if (!posts.length) return empty ? <div className="px-6 py-12 text-center text-muted">{empty}</div> : null;
   return (
     <div>
       {posts.map((p) => (

@@ -1,5 +1,7 @@
 import { getCurrentUser } from "@/lib/auth";
-import { getFeed } from "@/lib/posts";
+import { getFeed, postInclude } from "@/lib/posts";
+import { db } from "@/lib/db";
+import { PostCard } from "@/components/PostCard";
 import { Composer } from "@/components/Composer";
 import { PostList } from "@/components/PostList";
 import { PageHeader, Tabs } from "@/components/PageHeader";
@@ -8,7 +10,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   const me = await getCurrentUser();
   const { tab } = await searchParams;
   const mode = me && tab !== "all" ? "following" : "all";
-  const feed = await getFeed({ viewerId: me?.id ?? null, mode });
+  const [feed, announcement] = await Promise.all([
+    getFeed({ viewerId: me?.id ?? null, mode }),
+    db.post.findFirst({ where: { sitePinnedAt: { not: null } }, include: postInclude(me?.id ?? null) }),
+  ]);
 
   return (
     <>
@@ -23,6 +28,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         )}
       </PageHeader>
       {me && <Composer me={me} />}
+      {announcement && <PostCard post={announcement} viewerId={me?.id ?? null} pinLabel="site" />}
       <PostList
         initial={feed.items}
         nextCursor={feed.nextCursor}

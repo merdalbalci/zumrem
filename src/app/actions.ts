@@ -143,7 +143,7 @@ export async function loadMorePosts(
   const me = await getCurrentUser();
   const viewerId = me?.id ?? null;
   if (source.kind === "feed") return getFeed({ viewerId, mode: source.mode, cursor });
-  if (source.kind === "user") return paginate({ authorId: source.userId, parentId: null }, viewerId, cursor);
+  if (source.kind === "user") return paginate({ authorId: source.userId, parentId: null, pinnedAt: null }, viewerId, cursor);
   return paginate({ content: { contains: source.q, mode: "insensitive" } }, viewerId, cursor);
 }
 
@@ -223,7 +223,7 @@ export async function sendMessage(conversationId: string, content: string) {
       data: { lastReadAt: new Date() },
     }),
   ]);
-  const payload = { id: message.id, senderId: me.id, content: message.content, createdAt: message.createdAt.toISOString() };
+  const payload = { id: message.id, senderId: me.id, content: message.content, createdAt: message.createdAt.toISOString(), editedAt: null };
   bus.emit(`convo:${conversationId}`, payload);
   return payload;
 }
@@ -242,4 +242,68 @@ export async function startConversationByUsername(_: FormState, form: FormData):
   const user = username ? await db.user.findUnique({ where: { username }, select: { id: true } }) : null;
   if (!user) return { error: "Kullanıcı bulunamadı." };
   await startConversation(user.id);
+}
+
+// ---------- Düzenleme ve sabitleme ----------
+
+export async function editPost(
+  postId: string,
+  content: string,
+): Promise<{ error?: string; content?: string; editedAt?: string }> {
+  const me = await requireUser();
+  const text = content.trim();
+  const post = await db.post.findUnique({ where: { id: postId } });
+  if (!post || post.authorId !== me.id) return { error: "Bu gönderiyi düzenleyemezsin." };
+  if (post.repostOfId && !post.content && !post.imageUrl) return { error: "Yeniden paylaşımlar düzenlenemez." };
+  if (!text && !post.imageUrl) return { error: "Gönderi boş olamaz." };
+  const limit = postLimitFor(me);
+  if (text.length > limit) return { error: `Gönderi en fazla ${limit} karakter olabilir.` };
+  const updated = await db.post.update({ where: { id: postId }, data: { content: text, editedAt: new Date() } });
+  revalidatePath("/", "layout");
+  return { content: updated.content, editedAt: updated.editedAt!.toISOString() };
+}
+
+/** Gönderiyi yazarın profilinde sabitler ya da sabitlemeyi kaldırır (bir kişinin tek sabit gönderisi olur). */
+export async function togglePin(postId: string) {
+  const me = await requireUser();
+  const post = await db.post.findUnique({ where: { id: postId } });
+  if (!post || post.authorId !== me.id || post.parentId) return;
+  if (post.pinnedAt) {
+    await db.post.update({ where: { id: postId }, data: { pinnedAt: null } });
+  } else {
+    await db.$transaction([
+      db.post.updateMany({ where: { authorId: me.id, pinnedAt: { not: null } }, data: { pinnedAt: null } }),
+      db.post.update({ where: { id: postId }, data: { pinnedAt: new Date() } }),
+    ]);
+  }
+  revalidatePath("/", "layout");
+}
+
+/** Yönetici: gönderiyi herkesin ana sayfasının en üstüne sabitler (aynı anda tek duyuru). */
+export async function toggleSitePin(postId: string) {
+  const me = await requireUser();
+  if (!me.isAdmin) return;
+  const post = await db.post.findUnique({ where: { id: postId } });
+  if (!post) return;
+  if (post.sitePinnedAt) {
+    await db.post.update({ where: { id: postId }, data: { sitePinnedAt: null } });
+  } else {
+    await db.$transaction([
+      db.post.updateMany({ where: { sitePinnedAt: { not: null } }, data: { sitePinnedAt: null } }),
+      db.post.update({ where: { id: postId }, data: { sitePinnedAt: new Date() } }),
+    ]);
+  }
+  revalidatePath("/", "layout");
+}
+
+export async function editMessage(messageId: string, content: string) {
+  const me = await requireUser();
+  const text = content.trim().slice(0, 2000);
+  if (!text) return null;
+  const msg = await db.message.findUnique({ where: { id: messageId } });
+  if (!msg || msg.senderId !== me.id) throw new Error("Bu mesajı düzenleyemezsin.");
+  const updated = await db.message.update({ where: { id: messageId }, data: { content: text, editedAt: new Date() } });
+  const payload = { type: "edit" as const, id: updated.id, content: updated.content, editedAt: updated.editedAt!.toISOString() };
+  bus.emit(`convo:${msg.conversationId}`, payload);
+  return payload;
 }

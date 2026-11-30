@@ -30,7 +30,7 @@ export async function getFeed(opts: {
   mode: "following" | "all";
   cursor?: string;
 }) {
-  let where: Prisma.PostWhereInput = { parentId: null };
+  let where: Prisma.PostWhereInput = { parentId: null, sitePinnedAt: null };
   if (opts.mode === "following" && opts.viewerId) {
     const follows = await db.follow.findMany({
       where: { followerId: opts.viewerId },

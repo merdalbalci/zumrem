@@ -58,3 +58,9 @@ export const LogoIcon = ({ className }: P) => (
     <circle cx="19" cy="13" r="1.6" fill="var(--bg)" />
   </svg>
 );
+export const MoreIcon = ({ className }: P) => (
+  <svg {...base(className)}><circle cx="5" cy="12" r="1.3" fill="currentColor" /><circle cx="12" cy="12" r="1.3" fill="currentColor" /><circle cx="19" cy="12" r="1.3" fill="currentColor" /></svg>
+);
+export const PinIcon = ({ className, filled }: P) => (
+  <svg {...base(className)} fill={filled ? "currentColor" : "none"}><path d="M9 4h6l-1 6 4 4H6l4-4z" /><path d="M12 14v7" /></svg>
+);

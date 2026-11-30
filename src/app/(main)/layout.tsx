@@ -4,6 +4,7 @@ import { getUnreadCounts } from "@/lib/unread";
 import { db } from "@/lib/db";
 import { logout } from "@/app/actions";
 import { Nav } from "@/components/Nav";
+import { ViewerProvider } from "@/components/Viewer";
 import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
 import { LogoIcon, QuoteIcon } from "@/components/icons";
@@ -22,6 +23,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
     : [];
 
   return (
+    <ViewerProvider viewer={me ? { id: me.id, isAdmin: me.isAdmin } : null}>
     <div className="mx-auto flex min-h-screen max-w-7xl justify-center">
       <aside className="sticky top-0 hidden h-screen shrink-0 flex-col justify-between px-2 py-2 sm:flex xl:w-64">
         <div className="flex flex-col gap-2">
@@ -107,5 +109,6 @@ export default async function MainLayout({ children }: { children: React.ReactNo
         <Nav username={me?.username ?? null} unread={unread} />
       </div>
     </div>
+    </ViewerProvider>
   );
 }
