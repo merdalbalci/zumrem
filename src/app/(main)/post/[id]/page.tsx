@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { postInclude, type PostWithMeta } from "@/lib/posts";
+import { postInclude, visibleTo, type PostWithMeta } from "@/lib/posts";
 import { PostCard } from "@/components/PostCard";
 import { Composer } from "@/components/Composer";
 import { PageHeader } from "@/components/PageHeader";
@@ -11,20 +11,21 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const me = await getCurrentUser();
   const viewerId = me?.id ?? null;
-  const post = await db.post.findUnique({ where: { id }, include: postInclude(viewerId) });
+  const vis = await visibleTo(viewerId);
+  const post = await db.post.findFirst({ where: { AND: [{ id }, vis] }, include: postInclude(viewerId) });
   if (!post) notFound();
 
   // Üst gönderi zinciri (en fazla 10 seviye)
   const ancestors: PostWithMeta[] = [];
   let parentId = post.parentId;
   while (parentId && ancestors.length < 10) {
-    const p = await db.post.findUnique({ where: { id: parentId }, include: postInclude(viewerId) });
+    const p = await db.post.findFirst({ where: { AND: [{ id: parentId }, vis] }, include: postInclude(viewerId) });
     if (!p) break;
     ancestors.unshift(p);
     parentId = p.parentId;
   }
   const replies = await db.post.findMany({
-    where: { parentId: id },
+    where: { AND: [{ parentId: id }, vis] },
     include: postInclude(viewerId),
     orderBy: { createdAt: "asc" },
     take: 200,

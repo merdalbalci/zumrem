@@ -64,3 +64,6 @@ export const MoreIcon = ({ className }: P) => (
 export const PinIcon = ({ className, filled }: P) => (
   <svg {...base(className)} fill={filled ? "currentColor" : "none"}><path d="M9 4h6l-1 6 4 4H6l4-4z" /><path d="M12 14v7" /></svg>
 );
+export const ShieldIcon = ({ className, filled }: P) => (
+  <svg {...base(className)} fill={filled ? "currentColor" : "none"}><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" /></svg>
+);

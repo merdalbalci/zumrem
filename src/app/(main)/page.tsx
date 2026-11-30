@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/auth";
-import { getFeed, postInclude } from "@/lib/posts";
+import { getFeed, postInclude, visibleTo } from "@/lib/posts";
 import { db } from "@/lib/db";
 import { PostCard } from "@/components/PostCard";
 import { Composer } from "@/components/Composer";
@@ -12,7 +12,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   const mode = me && tab !== "all" ? "following" : "all";
   const [feed, announcement] = await Promise.all([
     getFeed({ viewerId: me?.id ?? null, mode }),
-    db.post.findFirst({ where: { sitePinnedAt: { not: null } }, include: postInclude(me?.id ?? null) }),
+    visibleTo(me?.id ?? null).then((vis) =>
+      db.post.findFirst({ where: { AND: [{ sitePinnedAt: { not: null } }, vis] }, include: postInclude(me?.id ?? null) }),
+    ),
   ]);
 
   return (

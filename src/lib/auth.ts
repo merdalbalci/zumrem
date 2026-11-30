@@ -24,6 +24,12 @@ export async function createSession(userId: string) {
   });
 }
 
+/** Geçerli oturum dışındaki tüm oturumları kapatır (ör. şifre değişince). */
+export async function destroyOtherSessions(userId: string) {
+  const token = (await cookies()).get(COOKIE)?.value;
+  await db.session.deleteMany({ where: { userId, ...(token ? { id: { not: hash(token) } } : {}) } });
+}
+
 export async function destroySession() {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
@@ -35,7 +41,7 @@ export const getCurrentUser = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const session = await db.session.findUnique({ where: { id: hash(token) }, include: { user: true } });
-  if (!session || session.expiresAt < new Date()) return null;
+  if (!session || session.expiresAt < new Date() || session.user.suspendedAt) return null;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { passwordHash, ...user } = session.user;
   return user;

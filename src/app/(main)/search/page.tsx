@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { paginate } from "@/lib/posts";
+import { hiddenUserIds } from "@/lib/blocks";
 import { PageHeader, Tabs } from "@/components/PageHeader";
 import { PostList } from "@/components/PostList";
 import { UserRow } from "@/components/UserRow";
@@ -48,8 +49,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       </section>
     );
   } else if (type === "people") {
+    const hidden = await hiddenUserIds(viewerId);
     const users = await db.user.findMany({
       where: {
+        suspendedAt: null,
+        id: { notIn: hidden },
         OR: [
           { username: { contains: query.replace(/^@/, ""), mode: "insensitive" } },
           { displayName: { contains: query, mode: "insensitive" } },

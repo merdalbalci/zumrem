@@ -11,8 +11,9 @@
   color-scheme: light;
 }
 
+/* Koyu tema: cihaz koyu moddaysa (kullanıcı "Açık" seçmediyse) ya da kullanıcı "Koyu" seçtiyse */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #000000;
     --fg: #e7e9ea;
     --muted: #71767b;
@@ -22,6 +23,17 @@
     --card: #16181c;
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --fg: #e7e9ea;
+  --muted: #71767b;
+  --line: #2f3336;
+  --hover: rgba(231, 233, 234, 0.05);
+  --accent: #1d9bf0;
+  --card: #16181c;
+  color-scheme: dark;
 }
 
 @theme inline {

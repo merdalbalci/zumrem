@@ -5,13 +5,14 @@ import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { paginate, postInclude } from "@/lib/posts";
 import { PostCard } from "@/components/PostCard";
-import { startConversation } from "@/app/actions";
+import { ProfileActions } from "@/components/ProfileActions";
+import { GearIcon } from "@/components/icons";
+import { messageBlockReason } from "@/lib/dm";
 import { PageHeader, Tabs } from "@/components/PageHeader";
 import { PostList } from "@/components/PostList";
 import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
 import { RichText } from "@/components/RichText";
-import { MailIcon } from "@/components/icons";
 
 type Props = { params: Promise<{ username: string }>; searchParams: Promise<{ tab?: string }> };
 
@@ -31,6 +32,14 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   });
   if (!user) notFound();
   const isMe = me?.id === user.id;
+  const [blockedByMe, blockedMe] = me && !isMe
+    ? await Promise.all([
+        db.block.count({ where: { blockerId: me.id, blockedId: user.id } }).then(Boolean),
+        db.block.count({ where: { blockerId: user.id, blockedId: me.id } }).then(Boolean),
+      ])
+    : [false, false];
+  const canMessage = me && !isMe ? (await messageBlockReason(me, user.id)) === null : false;
+  const hideContent = blockedByMe || blockedMe || (!!user.suspendedAt && !me?.isAdmin);
   const following = me
     ? !!(await db.follow.findUnique({ where: { followerId_followingId: { followerId: me.id, followingId: user.id } } }))
     : false;
@@ -69,21 +78,20 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           <div className="rounded-full border-4 border-bg">
             <Avatar user={user} size={112} />
           </div>
-          <div className="flex gap-2">
+          <div className="relative flex gap-2">
             {isMe ? (
-              <Link href="/settings" className="rounded-full border border-line px-4 py-2 font-semibold hover:bg-hover">
-                Profili düzenle
-              </Link>
+<>
+                <Link href="/settings" className="rounded-full border border-line p-2.5 hover:bg-hover" aria-label="Ayarlar" title="Ayarlar">
+                  <GearIcon />
+                </Link>
+                <Link href="/settings/profile" className="rounded-full border border-line px-4 py-2 font-semibold hover:bg-hover">
+                  Profili düzenle
+                </Link>
+              </>
             ) : (
               <>
-                {me && (
-                  <form action={startConversation.bind(null, user.id)}>
-                    <button className="rounded-full border border-line p-2.5 hover:bg-hover" aria-label="Mesaj gönder" title="Mesaj gönder">
-                      <MailIcon />
-                    </button>
-                  </form>
-                )}
-                <FollowButton userId={user.id} following={following} loggedIn={!!me} />
+                {me && <ProfileActions userId={user.id} username={user.username} canMessage={canMessage} blocked={blockedByMe} />}
+                {!blockedByMe && !blockedMe && <FollowButton userId={user.id} following={following} loggedIn={!!me} />}
               </>
             )}
           </div>
@@ -93,7 +101,17 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           @{user.username}
           {followsYou && <span className="ml-2 rounded bg-card px-1.5 py-0.5 text-xs">Seni takip ediyor</span>}
         </p>
+        {user.suspendedAt && (
+          <p className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm font-semibold text-red-500">Bu hesap askıya alınmış.</p>
+        )}
         {user.bio && <div className="mt-3"><RichText text={user.bio} /></div>}
+        {(user.university || user.gradYear || user.location) && (
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px] text-muted">
+            {user.university && <span>🎓 {user.university}</span>}
+            {user.gradYear && <span>{user.gradYear > new Date().getFullYear() ? `${user.gradYear} mezunu olacak` : `${user.gradYear} mezunu`}</span>}
+            {user.location && <span>📍 {user.location}</span>}
+          </p>
+        )}
         <p className="mt-3 text-sm text-muted">
           {user.createdAt.toLocaleDateString("tr-TR", { month: "long", year: "numeric" })} tarihinde katıldı
         </p>
@@ -115,6 +133,16 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           ]}
         />
       </div>
+      {hideContent ? (
+        <div className="px-6 py-12 text-center">
+          <p className="text-xl font-bold">
+            {blockedByMe ? `@${user.username} kullanıcısını engelledin` : blockedMe ? "Bu hesabın gönderilerini göremezsin" : "Bu hesap askıya alınmış"}
+          </p>
+          <p className="mt-1 text-muted">
+            {blockedByMe ? "Gönderilerini görmek için sağ üstteki ⋯ menüsünden engeli kaldırabilirsin." : blockedMe ? "Bu kullanıcı seni engelledi." : "Hesabın gönderileri gizlendi."}
+          </p>
+        </div>
+      ) : (<>
       {pinned && <PostCard post={pinned} viewerId={viewerId} pinLabel="profile" />}
       <PostList
         initial={page.items}
@@ -123,6 +151,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         viewerId={viewerId}
         empty={pinned ? null : isMe ? "Henüz burada bir şey yok." : `@${user.username} henüz burada bir şey paylaşmadı.`}
       />
+      </>)}
     </>
   );
 }

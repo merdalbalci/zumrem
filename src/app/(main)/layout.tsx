@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { getUnreadCounts } from "@/lib/unread";
 import { db } from "@/lib/db";
+import { hiddenUserIds } from "@/lib/blocks";
 import { logout } from "@/app/actions";
 import { Nav } from "@/components/Nav";
 import { ViewerProvider } from "@/components/Viewer";
@@ -12,10 +13,14 @@ import { APP_DISCLAIMER, APP_NAME, APP_TAGLINE } from "@/lib/brand";
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const me = await getCurrentUser();
-  const unread = me ? await getUnreadCounts(me.id) : { notifications: 0, messages: 0 };
+  const unread = me ? await getUnreadCounts(me.id, me.isAdmin) : { notifications: 0, messages: 0, reports: 0 };
   const suggestions = me
     ? await db.user.findMany({
-        where: { id: { not: me.id }, followers: { none: { followerId: me.id } } },
+        where: {
+          id: { notIn: [me.id, ...(await hiddenUserIds(me.id))] },
+          suspendedAt: null,
+          followers: { none: { followerId: me.id } },
+        },
         orderBy: { followers: { _count: "desc" } },
         take: 4,
         select: { id: true, username: true, displayName: true, avatarUrl: true },
@@ -34,7 +39,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
               <span className="block text-xs text-muted">{APP_TAGLINE}</span>
             </span>
           </Link>
-          <Nav username={me?.username ?? null} unread={unread} />
+          <Nav username={me?.username ?? null} unread={unread} isAdmin={!!me?.isAdmin} />
           {me && (
             <Link
               href="/compose"
@@ -106,7 +111,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
         </footer>
       </aside>
       <div className="sm:hidden">
-        <Nav username={me?.username ?? null} unread={unread} />
+        <Nav username={me?.username ?? null} unread={unread} isAdmin={!!me?.isAdmin} />
       </div>
     </div>
     </ViewerProvider>

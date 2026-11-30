@@ -1,6 +1,7 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
 import { db } from "./db";
+import { hiddenUserIds } from "./blocks";
 
 export const PAGE_SIZE = 20;
 
@@ -41,9 +42,19 @@ export async function getFeed(opts: {
   return paginate(where, opts.viewerId, opts.cursor);
 }
 
+/** Askıya alınmış ve engellenmiş kullanıcıların gönderilerini gizleyen ek koşul. */
+export async function visibleTo(viewerId: string | null): Promise<Prisma.PostWhereInput> {
+  const hidden = await hiddenUserIds(viewerId);
+  return {
+    author: { suspendedAt: null },
+    ...(hidden.length ? { authorId: { notIn: hidden } } : {}),
+    OR: [{ repostOfId: null }, { repostOf: { author: { suspendedAt: null }, authorId: { notIn: hidden } } }],
+  };
+}
+
 export async function paginate(where: Prisma.PostWhereInput, viewerId: string | null, cursor?: string) {
   const posts = await db.post.findMany({
-    where,
+    where: { AND: [where, await visibleTo(viewerId)] },
     include: postInclude(viewerId),
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: PAGE_SIZE + 1,

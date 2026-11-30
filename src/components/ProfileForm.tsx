@@ -10,7 +10,16 @@ const ACCEPT = "image/jpeg,image/png,image/gif,image/webp";
 export function ProfileForm({
   me,
 }: {
-  me: { displayName: string; username: string; bio: string; avatarUrl: string | null; bannerUrl: string | null };
+  me: {
+    displayName: string;
+    username: string;
+    bio: string;
+    avatarUrl: string | null;
+    bannerUrl: string | null;
+    university: string;
+    gradYear: number | null;
+    location: string;
+  };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfile, undefined);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -93,6 +102,21 @@ export function ProfileForm({
           <span className="text-sm text-muted">Biyografi</span>
           <textarea name="bio" defaultValue={me.bio} maxLength={160} rows={3} className={`${field} resize-none`} />
         </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-muted">Üniversite ve bölüm</span>
+          <input name="university" defaultValue={me.university} maxLength={100} placeholder="ör. Ankara Üniversitesi Coğrafya" className={field} />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex flex-col gap-1">
+            <span className="text-sm text-muted">Mezuniyet yılı</span>
+            <input name="gradYear" defaultValue={me.gradYear ?? ""} inputMode="numeric" maxLength={4} placeholder="ör. 2015" className={field} />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm text-muted">Konum</span>
+            <input name="location" defaultValue={me.location} maxLength={60} placeholder="ör. İzmir" className={field} />
+          </label>
+        </div>
+        <p className="-mt-2 text-xs text-muted">Öğrenciysen beklenen mezuniyet yılını yazabilirsin. Bu alanlar profilinde görünür ve boş bırakılabilir.</p>
         {state?.error && <p className="text-sm text-red-500">{state.error}</p>}
         {state?.ok && <p className="text-sm text-emerald-500">Profil güncellendi.</p>}
         <button disabled={pending} className="self-end rounded-full bg-fg px-6 py-2 font-bold text-bg disabled:opacity-50">

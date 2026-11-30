@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { APP_DISCLAIMER, APP_NAME, APP_TAGLINE } from "@/lib/brand";
+import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: { default: `${APP_NAME} · ${APP_TAGLINE}`, template: `%s · ${APP_NAME}` },
@@ -14,9 +15,11 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const me = await getCurrentUser();
+  const theme = me?.theme === "DARK" ? "dark" : me?.theme === "LIGHT" ? "light" : undefined;
   return (
-    <html lang="tr">
+    <html lang="tr" data-theme={theme}>
       <body className="antialiased">{children}</body>
     </html>
   );

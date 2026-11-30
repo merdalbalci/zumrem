@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import type { PostWithMeta } from "@/lib/posts";
-import { deletePost, editPost, toggleLike, togglePin, toggleRepost, toggleSitePin } from "@/app/actions";
+import { deletePost, editPost, toggleBlock, toggleLike, togglePin, toggleRepost, toggleSitePin } from "@/app/actions";
+import { ReportDialog } from "./ReportDialog";
 import { timeAgo } from "@/lib/format";
 import { postLimitFor } from "@/lib/limits";
 import { Avatar } from "./Avatar";
@@ -137,6 +138,7 @@ function Header({ post }: { post: Inner }) {
 function PostMenu({ post, onEdit, onDelete }: { post: Inner; onEdit: () => void; onDelete: () => void }) {
   const viewer = useViewer();
   const [open, setOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [, start] = useTransition();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -152,7 +154,7 @@ function PostMenu({ post, onEdit, onDelete }: { post: Inner; onEdit: () => void;
   const mine = viewer?.id === post.author.id;
   const isAdmin = !!viewer?.isAdmin;
   const isPureRepost = !!post.repostOfId && !post.content && !post.imageUrl;
-  if (!mine && !isAdmin) return null;
+  if (!viewer) return null;
 
   const item = "flex w-full items-center gap-3 px-4 py-2.5 text-left text-[15px] hover:bg-hover";
   const run = (fn: () => Promise<unknown>) => () => {
@@ -190,6 +192,31 @@ function PostMenu({ post, onEdit, onDelete }: { post: Inner; onEdit: () => void;
               <PinIcon filled className="h-[18px] w-[18px]" /> {post.sitePinnedAt ? "Ana sayfadan kaldır" : "Ana sayfada sabitle (herkes için)"}
             </button>
           )}
+          {!mine && (
+            <>
+              <button
+                type="button"
+                className={item}
+                onClick={() => {
+                  setOpen(false);
+                  if (confirm(`@${post.author.username} engellensin mi? Birbirinizin gönderilerini göremez, mesajlaşamaz ve takip edemezsiniz.`))
+                    start(() => toggleBlock(post.author.id));
+                }}
+              >
+                <span className="w-[18px] text-center">⊘</span> @{post.author.username} kullanıcısını engelle
+              </button>
+              <button
+                type="button"
+                className={`${item} text-red-500`}
+                onClick={() => {
+                  setOpen(false);
+                  setReporting(true);
+                }}
+              >
+                <span className="w-[18px] text-center">⚑</span> Gönderiyi şikâyet et
+              </button>
+            </>
+          )}
           {mine && (
             <button
               type="button"
@@ -203,6 +230,9 @@ function PostMenu({ post, onEdit, onDelete }: { post: Inner; onEdit: () => void;
             </button>
           )}
         </div>
+      )}
+      {reporting && (
+        <ReportDialog userId={post.author.id} postId={post.id} username={post.author.username} onClose={() => setReporting(false)} />
       )}
     </div>
   );

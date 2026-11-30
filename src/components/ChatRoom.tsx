@@ -87,6 +87,12 @@ export function ChatRoom({
     setMessages((p) => [...p, { id: tempId, senderId: meId, content, createdAt: new Date().toISOString(), pending: true }]);
     try {
       const saved = await sendMessage(conversationId, content);
+      if (saved && "error" in saved) {
+        setMessages((p) => p.filter((m) => m.id !== tempId));
+        setText(content);
+        setError(saved.error);
+        return;
+      }
       setMessages((p) => {
         const without = p.filter((m) => m.id !== tempId);
         return saved && !without.some((m) => m.id === saved.id) ? [...without, saved] : without;

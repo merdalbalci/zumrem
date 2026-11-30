@@ -2,11 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BellIcon, GearIcon, HomeIcon, MailIcon, SearchIcon, UserIcon } from "./icons";
+import { BellIcon, GearIcon, HomeIcon, MailIcon, SearchIcon, ShieldIcon, UserIcon } from "./icons";
 
 type Item = { href: string; label: string; Icon: (p: { className?: string; filled?: boolean }) => React.ReactElement; badge?: number };
 
-export function Nav({ username, unread }: { username: string | null; unread: { notifications: number; messages: number } }) {
+export function Nav({
+  username,
+  unread,
+  isAdmin = false,
+}: {
+  username: string | null;
+  unread: { notifications: number; messages: number; reports?: number };
+  isAdmin?: boolean;
+}) {
   const path = usePathname();
   const items: Item[] = [
     { href: "/", label: "Ana Sayfa", Icon: HomeIcon },
@@ -17,6 +25,7 @@ export function Nav({ username, unread }: { username: string | null; unread: { n
           { href: "/messages", label: "Mesajlar", Icon: MailIcon, badge: unread.messages },
           { href: `/u/${username}`, label: "Profil", Icon: UserIcon },
           { href: "/settings", label: "Ayarlar", Icon: GearIcon },
+          ...(isAdmin ? [{ href: "/admin", label: "Yönetim", Icon: ShieldIcon, badge: unread.reports }] : []),
         ]
       : []),
   ];
